@@ -1,0 +1,2899 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#6c757d">
+    <title>Manufactura Yasmin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #6c757d;
+            --primary-light: #8a939b;
+            --primary-dark: #495057;
+            --secondary: #e9ecef;
+            --text: #212529;
+            --text-light: #6c757d;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --border: #dee2e6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+            font-size: 15px;
+        }
+
+        /* HEADER */
+        .header {
+            background: var(--card);
+            color: var(--text);
+            padding: 16px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header h1 {
+            font-size: 1.2em;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .status-indicator {
+            font-size: 0.7em;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 8px;
+        }
+
+        .status-online {
+            background: var(--success);
+            color: white;
+        }
+
+        .status-offline {
+            background: var(--danger);
+            color: white;
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.3em;
+            cursor: pointer;
+            padding: 8px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+
+        .menu-btn:active {
+            background: var(--secondary);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 280px;
+            height: 100%;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            transition: left 0.3s ease;
+            z-index: 200;
+            overflow-y: auto;
+            border-right: 1px solid var(--border);
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            background: var(--card);
+            color: var(--text);
+            padding: 25px 20px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-menu {
+            padding: 15px 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            color: var(--text);
+            text-decoration: none;
+            transition: all 0.2s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-size: 0.95em;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item:hover {
+            background: var(--secondary);
+        }
+
+        .menu-item.active {
+            background: var(--secondary);
+            color: var(--primary-dark);
+            border-left: 3px solid var(--primary);
+        }
+
+        .menu-item .icon {
+            margin-right: 15px;
+            font-size: 1.2em;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* OVERLAY */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.3);
+            display: none;
+            z-index: 150;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        /* CONTENT */
+        .content {
+            margin-top: 60px;
+            padding: 20px;
+            min-height: calc(100vh - 60px);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* SEARCH */
+        .search-bar {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95em;
+            margin-bottom: 20px;
+            background: var(--card);
+            transition: all 0.2s;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* DATE FILTER */
+        .date-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .date-filter input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            font-size: 0.9em;
+        }
+
+        .date-filter button {
+            padding: 10px 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .date-filter button:active {
+            background: var(--primary-dark);
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--card);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1em;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-title .icon {
+            margin-right: 8px;
+        }
+
+        .card-clickable {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .card-clickable:active {
+            transform: scale(0.995);
+        }
+
+        /* STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid var(--border);
+        }
+
+        .stat-card:active {
+            transform: scale(0.995);
+        }
+
+        .stat-card h3 {
+            font-size: 0.75em;
+            color: var(--text-light);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .value {
+            font-size: 1.6em;
+            font-weight: 700;
+            color: var(--text);
+            margin: 5px 0;
+        }
+
+        .stat-card .unit {
+            font-size: 0.7em;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        /* FORMS */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.9em;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95em;
+            background: var(--card);
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236c757d' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            padding-right: 40px;
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            margin-bottom: 12px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-info {
+            background: var(--info);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: var(--text);
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 0.85em;
+            width: auto;
+            margin: 0;
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        /* LIST ITEMS */
+        .list-item {
+            background: var(--card);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+
+        .list-item:active {
+            transform: scale(0.995);
+        }
+
+        .list-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .list-item-title {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 1em;
+        }
+
+        .list-item-subtitle {
+            font-size: 0.85em;
+            color: var(--text-light);
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .list-item-value {
+            font-weight: 700;
+            font-size: 1em;
+        }
+
+        .list-item-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .list-item-actions .btn {
+            margin: 0;
+        }
+
+        /* BADGES */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #e8f5e8;
+            color: var(--success);
+        }
+
+        .badge-danger {
+            background: #fde8e8;
+            color: var(--danger);
+        }
+
+        .badge-warning {
+            background: #fff8e1;
+            color: #e6a700;
+        }
+
+        .badge-info {
+            background: #e1f5fe;
+            color: var(--info);
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            z-index: 300;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--card);
+            border-radius: 10px;
+            padding: 22px;
+            width: 100%;
+            max-width: 450px;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -1;
+        }
+
+        .modal-header {
+            margin-bottom: 18px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        /* HISTORY */
+        .history-item {
+            background: var(--card);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--primary-light);
+            transition: all 0.2s;
+        }
+
+        .history-item:active {
+            transform: scale(0.995);
+        }
+
+        .history-date {
+            font-size: 0.75em;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .history-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-type {
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .history-amount {
+            font-weight: 700;
+            font-size: 0.95em;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text);
+            color: white;
+            padding: 14px 22px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+            z-index: 400;
+            animation: slideUp 0.3s;
+            font-size: 0.9em;
+            max-width: 90%;
+            font-weight: 500;
+        }
+
+        @keyframes slideUp {
+            from { transform: translate(-50%, 100px); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+        .toast.warning { background: var(--warning); color: var(--text); }
+        .toast.info { background: var(--info); }
+
+        /* EMPLOYEES */
+        .employee-item {
+            background: var(--card);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .employee-item:active {
+            transform: scale(0.995);
+        }
+
+        .employee-name {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.95em;
+        }
+
+        .employee-performance {
+            background: var(--secondary);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+
+        .performance-bar {
+            background: var(--border);
+            height: 18px;
+            border-radius: 9px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .performance-fill {
+            background: var(--primary);
+            height: 100%;
+            transition: width 0.5s;
+        }
+
+        /* DASHBOARD DETAIL */
+        .employee-day-item {
+            background: var(--secondary);
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .employee-day-item:active {
+            transform: scale(0.995);
+        }
+
+        /* FLOW OF MATERIALS */
+        .flow-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .flow-card {
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .flow-card:active {
+            transform: scale(0.98);
+        }
+
+        .flow-in {
+            background: #e8f5e8;
+            color: var(--success);
+        }
+
+        .flow-out {
+            background: #fde8e8;
+            color: var(--danger);
+        }
+
+        .flow-value {
+            font-size: 1.2em;
+            font-weight: 700;
+        }
+
+        .flow-label {
+            font-size: 0.85em;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        /* ALERTS */
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 0.9em;
+            border-left: 3px solid;
+        }
+
+        .alert-info {
+            background: #e1f5fe;
+            color: var(--info);
+            border-left-color: var(--info);
+        }
+
+        /* STOCK COLORS */
+        .stock-ok { color: var(--success); }
+        .stock-low { color: var(--warning); }
+        .stock-critical { color: var(--danger); }
+
+        /* INGREDIENT ITEM */
+        .ingredient-item {
+            background: var(--secondary);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+        }
+
+        /* PRODUCTION LIST (REPLACED TABLE) */
+        .production-list {
+            margin: 15px 0;
+        }
+
+        .production-item {
+            background: var(--card);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+
+        .production-item:active {
+            transform: scale(0.995);
+        }
+
+        .production-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .production-item-title {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 1em;
+        }
+
+        .production-item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .production-capacity {
+            margin-top: 10px;
+            padding: 10px;
+            background: var(--secondary);
+            border-radius: 6px;
+            font-size: 0.85em;
+            color: var(--text-light);
+        }
+
+        .capacity-value {
+            font-weight: 600;
+            color: var(--primary);
+            margin: 3px 0;
+        }
+
+        .capacity-warning {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        /* LAST EDITED */
+        .last-edited {
+            font-size: 0.8em;
+            color: var(--text-light);
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        /* RESPONSIVE */
+        @media (min-width: 768px) {
+            .content {
+                max-width: 768px;
+                margin: 60px auto 0;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* LOADING */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+    
+    <!-- Firebase CDN -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+</head>
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <button class="menu-btn" onclick="toggleMenu()">☰</button>
+        <h1>Manufactura Yasmin <span id="statusIndicator" class="status-indicator status-online">Conectando...</span></h1>
+        <div style="width: 40px;"></div>
+    </div>
+
+    <!-- SIDEBAR MENU -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            Menú Principal
+        </div>
+        <div class="sidebar-menu">
+            <button class="menu-item active" onclick="navegarTab(event, 'dashboard')">
+                <span class="icon">📊</span>
+                <span>Dashboard</span>
+            </button>
+            <button class="menu-item" onclick="navegarTab(event, 'materia-prima')">
+                <span class="icon">📦</span>
+                <span>Materias Primas</span>
+            </button>
+            <button class="menu-item" onclick="navegarTab(event, 'entradas')">
+                <span class="icon">⬆️</span>
+                <span>Entradas</span>
+            </button>
+            <button class="menu-item" onclick="navegarTab(event, 'salidas')">
+                <span class="icon">⬇️</span>
+                <span>Salidas</span>
+            </button>
+            <button class="menu-item" onclick="navegarTab(event, 'produccion')">
+                <span class="icon">🏭</span>
+                <span>Producción</span>
+            </button>
+            <button class="menu-item" onclick="navegarTab(event, 'productos')">
+                <span class="icon">📋</span>
+                <span>Productos</span>
+            </button>
+            <button class="menu-item" onclick="navegarTab(event, 'empleados')">
+                <span class="icon">👥</span>
+                <span>Empleados</span>
+            </button>
+            <button class="menu-item" onclick="navegarTab(event, 'historial')">
+                <span class="icon">📜</span>
+                <span>Historial General</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- OVERLAY -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleMenu()"></div>
+
+    <!-- CONTENIDO -->
+    <div class="content">
+        <!-- DASHBOARD -->
+        <div id="dashboard" class="tab-content active">
+            <div class="alert alert-info">
+                💡 <strong>Aplicación en la nube:</strong> Los cambios se sincronizan automáticamente entre todos los dispositivos.
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 25px;">
+                <button class="btn btn-success" onclick="exportarDatos()">
+                    📤 Exportar
+                </button>
+                <button class="btn btn-info" onclick="document.getElementById('importarArchivo').click()">
+                    📥 Importar
+                </button>
+                <button class="btn btn-warning" onclick="sincronizarManual()">
+                    🔄 Sincronizar
+                </button>
+                <input type="file" id="importarArchivo" accept=".json" style="display: none;" 
+                       onchange="importarDatos(event)">
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card" onclick="mostrarFlujMaterias()">
+                    <h3>Materias Primas</h3>
+                    <div class="value" id="totalMaterias">0</div>
+                    <div class="unit">registradas</div>
+                </div>
+                <div class="stat-card" onclick="mostrarDetalleProductos()">
+                    <h3>Productos</h3>
+                    <div class="value" id="totalProductos">0</div>
+                    <div class="unit">activos</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Producción Hoy</h3>
+                    <div class="value" id="produccionHoy">0</div>
+                    <div class="unit">unidades</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Alertas Stock</h3>
+                    <div class="value" id="alertasStock">0</div>
+                    <div class="unit">bajo mínimo</div>
+                </div>
+            </div>
+
+            <div class="card card-clickable" onclick="mostrarDetalleEmpleados()">
+                <div class="card-title">📈 Top Empleados del Mes</div>
+                <div id="topEmpleados">
+                    <!-- Se llena dinámicamente -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Resto de tus tabs se mantienen igual -->
+        <!-- MATERIA PRIMA -->
+        <div id="materia-prima" class="tab-content">
+            <button class="btn btn-primary" onclick="mostrarModalMateria()">
+                ➕ Nueva Materia Prima
+            </button>
+
+            <input type="text" class="search-bar" id="buscarMateria" 
+                   placeholder="Buscar materia prima..." 
+                   onkeyup="filtrarMaterias()">
+
+            <div id="listaMaterias">
+                <!-- Se llena dinámicamente -->
+            </div>
+        </div>
+
+        <!-- ENTRADAS -->
+        <div id="entradas" class="tab-content">
+            <div class="card">
+                <div class="card-title">📥 Registrar Entrada</div>
+                <form id="formEntrada" onsubmit="registrarEntrada(event)">
+                    <div class="form-group">
+                        <label>Materia Prima</label>
+                        <select class="form-control" id="entradaMateria" required>
+                            <option value="">Seleccionar...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Cantidad</label>
+                        <input type="number" class="form-control" id="entradaCantidad" 
+                               placeholder="0" required min="0.01" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Motivo</label>
+                        <select class="form-control" id="entradaMotivo" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="Inversión">Inversión</option>
+                            <option value="Devolución">Devolución</option>
+                            <option value="Ajuste">Ajuste de Inventario</option>
+                            <option value="Producción">Producción Propia</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success">Registrar Entrada</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📋 Historial de Entradas</div>
+                <div class="date-filter">
+                    <input type="date" id="filtroFechaEntradas">
+                    <button onclick="filtrarEntradas()">Filtrar</button>
+                    <button onclick="limpiarFiltroEntradas()">Limpiar</button>
+                </div>
+                <div id="historialEntradas">
+                    <!-- Se llena dinámicamente -->
+                </div>
+            </div>
+        </div>
+
+        <!-- SALIDAS -->
+        <div id="salidas" class="tab-content">
+            <div class="card">
+                <div class="card-title">📤 Registrar Salida</div>
+                <form id="formSalida" onsubmit="registrarSalida(event)">
+                    <div class="form-group">
+                        <label>Materia Prima</label>
+                        <select class="form-control" id="salidaMateria" required onchange="mostrarStock()">
+                            <option value="">Seleccionar...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Disponible</label>
+                        <input type="text" class="form-control" id="stockDisponible" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Cantidad a Retirar</label>
+                        <input type="number" class="form-control" id="salidaCantidad" 
+                               placeholder="0" required min="0.01" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Motivo</label>
+                        <select class="form-control" id="salidaMotivo" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="Vencimiento">Vencimiento</option>
+                            <option value="Daño">Daño/Pérdida</option>
+                            <option value="Ajuste">Ajuste de Inventario</option>
+                            <option value="Muestra">Muestra</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-danger">Registrar Salida</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📋 Historial de Salidas</div>
+                <div class="date-filter">
+                    <input type="date" id="filtroFechaSalidas">
+                    <button onclick="filtrarSalidas()">Filtrar</button>
+                    <button onclick="limpiarFiltroSalidas()">Limpiar</button>
+                </div>
+                <div id="historialSalidas">
+                    <!-- Se llena dinámicamente -->
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCCIÓN -->
+        <div id="produccion" class="tab-content">
+            <div class="card">
+                <div class="card-title">🏭 Registrar Producción</div>
+                <form id="formProduccion" onsubmit="registrarProduccion(event)">
+                    <div class="form-group">
+                        <label>Fecha</label>
+                        <input type="date" class="form-control" id="produccionFecha" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Empleado</label>
+                        <select class="form-control" id="produccionEmpleado" required>
+                            <option value="">Seleccionar...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">📦 Productos Producidos</div>
+                        <div class="production-list" id="listaProduccion">
+                            <!-- Los productos se agregan aquí -->
+                        </div>
+                        <button type="button" class="btn btn-info" onclick="agregarProductoProduccion()">
+                            ➕ Agregar Producto
+                        </button>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">Registrar Producción</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📋 Historial de Producción</div>
+                <div class="date-filter">
+                    <input type="date" id="filtroFechaProduccion">
+                    <button onclick="filtrarProduccion()">Filtrar</button>
+                    <button onclick="limpiarFiltroProduccion()">Limpiar</button>
+                </div>
+                <div id="historialProduccion">
+                    <!-- Se llena dinámicamente -->
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCTOS -->
+        <div id="productos" class="tab-content">
+            <button class="btn btn-primary" onclick="mostrarModalProducto()">
+                ➕ Nuevo Producto
+            </button>
+
+            <input type="text" class="search-bar" id="buscarProducto" 
+                   placeholder="Buscar producto..." 
+                   onkeyup="filtrarProductos()">
+
+            <div id="listaProductos">
+                <!-- Se llena dinámicamente -->
+            </div>
+        </div>
+
+        <!-- EMPLEADOS -->
+        <div id="empleados" class="tab-content">
+            <button class="btn btn-primary" onclick="mostrarModalEmpleado()">
+                ➕ Nuevo Empleado
+            </button>
+
+            <div class="card">
+                <div class="card-title">📊 Rendimiento del Mes</div>
+                <div id="rendimientoEmpleados">
+                    <!-- Se llena dinámicamente -->
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">👥 Lista de Empleados</div>
+                <div id="listaEmpleados">
+                    <!-- Se llena dinámicamente -->
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTORIAL GENERAL -->
+        <div id="historial" class="tab-content">
+            <div class="card">
+                <div class="card-title">📜 Todos los Movimientos</div>
+                <div class="date-filter">
+                    <input type="date" id="filtroFechaGeneral">
+                    <button onclick="filtrarHistorialGeneral()">Filtrar</button>
+                    <button onclick="limpiarFiltroGeneral()">Limpiar</button>
+                </div>
+                <div id="historialCompleto">
+                    <!-- Se llena dinámicamente -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALES (se mantienen igual) -->
+    <!-- Modal Materia Prima -->
+    <div class="modal" id="modalMateria">
+        <div class="modal-overlay" onclick="cerrarModal('modalMateria')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalMateriaTitle">Nueva Materia Prima</div>
+            </div>
+            <form id="formMateria" onsubmit="guardarMateria(event)">
+                <input type="hidden" id="materiaId">
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" class="form-control" id="materiaNombre" required>
+                </div>
+                <div class="form-group">
+                    <label>Unidad de Medida</label>
+                    <select class="form-control" id="materiaUnidad" required>
+                        <option value="gramos">Gramos</option>
+                        <option value="kilogramos">Kilogramos</option>
+                        <option value="litros">Litros</option>
+                        <option value="mililitros">Mililitros</option>
+                        <option value="unidades">Unidades</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Stock Mínimo</label>
+                    <input type="number" class="form-control" id="materiaStockMin" 
+                           value="100" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Stock Actual</label>
+                    <input type="number" class="form-control" id="materiaStock" 
+                           value="0" min="0" step="0.01">
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-success">Guardar</button>
+                    <button type="button" class="btn btn-danger" onclick="cerrarModal('modalMateria')">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Producto -->
+    <div class="modal" id="modalProducto">
+        <div class="modal-overlay" onclick="cerrarModal('modalProducto')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalProductoTitle">Nuevo Producto</div>
+            </div>
+            <form id="formProducto" onsubmit="guardarProducto(event)">
+                <input type="hidden" id="productoId">
+                <div class="form-group">
+                    <label>Nombre del Producto</label>
+                    <input type="text" class="form-control" id="productoNombre" required>
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <input type="text" class="form-control" id="productoDescripcion">
+                </div>
+                
+                <div class="form-group">
+                    <label>Materias Primas del Producto</label>
+                    <div id="ingredientesContainer">
+                        <!-- Se llena dinámicamente -->
+                    </div>
+                    <button type="button" class="btn btn-info" onclick="agregarIngrediente()">
+                        + Agregar Materia Prima
+                    </button>
+                </div>
+
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-success">Guardar</button>
+                    <button type="button" class="btn btn-danger" onclick="cerrarModal('modalProducto')">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Empleado -->
+    <div class="modal" id="modalEmpleado">
+        <div class="modal-overlay" onclick="cerrarModal('modalEmpleado')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Nuevo Empleado</div>
+            </div>
+            <form id="formEmpleado" onsubmit="guardarEmpleado(event)">
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" class="form-control" id="empleadoNombre" required>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-success">Guardar</button>
+                    <button type="button" class="btn btn-danger" onclick="cerrarModal('modalEmpleado')">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Detalle Empleados -->
+    <div class="modal" id="modalDetalleEmpleados">
+        <div class="modal-overlay" onclick="cerrarModal('modalDetalleEmpleados')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Detalle de Producción por Empleado</div>
+            </div>
+            <div class="form-group">
+                <label>Filtrar por fecha</label>
+                <input type="date" class="form-control" id="filtroDetalleEmpleado" onchange="cargarDetalleEmpleados()">
+            </div>
+            <div id="detalleEmpleadosContent">
+                <!-- Se llena dinámicamente -->
+            </div>
+            <button class="btn btn-danger" onclick="cerrarModal('modalDetalleEmpleados')">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Modal Movimientos Materia Prima -->
+    <div class="modal" id="modalMovimientosMP">
+        <div class="modal-overlay" onclick="cerrarModal('modalMovimientosMP')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="tituloMovimientosMP">Movimientos de Materia Prima</div>
+            </div>
+            <div id="movimientosMPContent" style="max-height: 400px; overflow-y: auto;">
+                <!-- Se llena dinámicamente -->
+            </div>
+            <button class="btn btn-danger" style="margin-top: 15px;" onclick="cerrarModal('modalMovimientosMP')">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Modal Flujo de Materias -->
+    <div class="modal" id="modalFlujoMaterias">
+        <div class="modal-overlay" onclick="cerrarModal('modalFlujoMaterias')"></div>
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <div class="modal-title">Flujo Total de Materias Primas</div>
+            </div>
+            <input type="text" class="search-bar" id="buscarFlujoMateria" 
+                   placeholder="Buscar materia prima..." 
+                   onkeyup="filtrarFlujoMaterias()">
+            <div class="date-filter">
+                <input type="date" id="filtroFechaFlujo">
+                <button onclick="filtrarFlujoMaterias()">Filtrar</button>
+                <button onclick="limpiarFiltroFlujo()">Limpiar</button>
+            </div>
+            <div id="flujoMateriasContent">
+                <!-- Se llena dinámicamente -->
+            </div>
+            <button class="btn btn-danger" onclick="cerrarModal('modalFlujoMaterias')">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Modal Detalle Productos -->
+    <div class="modal" id="modalDetalleProductos">
+        <div class="modal-overlay" onclick="cerrarModal('modalDetalleProductos')"></div>
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <div class="modal-title">Detalle de Productos</div>
+            </div>
+            <input type="text" class="search-bar" id="buscarDetalleProducto" 
+                   placeholder="Buscar producto..." 
+                   onkeyup="filtrarDetalleProductos()">
+            <div class="date-filter">
+                <input type="date" id="filtroFechaProductos">
+                <button onclick="filtrarDetalleProductos()">Filtrar</button>
+                <button onclick="limpiarFiltroProductos()">Limpiar</button>
+            </div>
+            <div id="detalleProductosContent">
+                <!-- Se llena dinámicamente -->
+            </div>
+            <button class="btn btn-danger" onclick="cerrarModal('modalDetalleProductos')">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+ 
+            // CONFIGURACIÓN FIREBASE
+const firebaseConfig = {
+    apiKey: "AIzaSyBES8Y1Q1m_rqBJVSzThjOH_Cq7yt-EUOQ",
+    authDomain: "manufacturayasmin.firebaseapp.com",
+    projectId: "manufacturayasmin",
+    storageBucket: "manufacturayasmin.firebasestorage.app",
+    messagingSenderId: "52952065029",
+    appId: "1:52952065029:web:57539c5af07d85d6c9286c"
+};};
+
+        // CONTROL DE SINCRONIZACIÓN
+        let isOnline = true;
+        let isInitialized = false;
+        let isLoading = false;
+
+        // FUNCIONES PARA FIREBASE
+        async function guardarEnFirebase() {
+            if (isLoading) return false;
+            
+            try {
+                isLoading = true;
+                await dbFirestore.collection('manufactura').doc('datos').set({
+                    datos: db,
+                    ultimaActualizacion: firebase.firestore.FieldValue.serverTimestamp(),
+                    timestamp: new Date().toISOString()
+                }, { merge: true });
+                
+                console.log('✅ Datos guardados en Firebase');
+                isLoading = false;
+                return true;
+            } catch (error) {
+                console.error('❌ Error guardando en Firebase:', error);
+                isLoading = false;
+                isOnline = false;
+                actualizarEstadoConexion();
+                return false;
+            }
+        }
+
+        async function cargarDesdeFirebase() {
+            try {
+                const doc = await dbFirestore.collection('manufactura').doc('datos').get();
+                if (doc.exists) {
+                    console.log('✅ Datos cargados desde Firebase');
+                    return doc.data().datos;
+                } else {
+                    console.log('📝 No hay datos en Firebase, creando nuevos');
+                    return null;
+                }
+            } catch (error) {
+                console.error('❌ Error cargando desde Firebase:', error);
+                isOnline = false;
+                actualizarEstadoConexion();
+                return null;
+            }
+        }
+
+        // INICIALIZACIÓN
+        document.addEventListener('DOMContentLoaded', async function() {
+            mostrarToast('🔃 Conectando con la base de datos...', 'info');
+            
+            await cargarDatos();
+            actualizarDashboard();
+            cargarTodasLasVistas();
+            
+            document.getElementById('produccionFecha').value = new Date().toISOString().split('T')[0];
+            agregarProductoProduccion();
+            
+            // Configurar sincronización en tiempo real
+            configurarSincronizacionTiempoReal();
+            
+            isInitialized = true;
+            mostrarToast('✅ Aplicación cargada y sincronizada', 'success');
+            
+            // Verificar estado de conexión
+            actualizarEstadoConexion();
+            window.addEventListener('online', actualizarEstadoConexion);
+            window.addEventListener('offline', actualizarEstadoConexion);
+        });
+
+        // SINCRONIZACIÓN EN TIEMPO REAL
+        function configurarSincronizacionTiempoReal() {
+            dbFirestore.collection('manufactura').doc('datos')
+                .onSnapshot((doc) => {
+                    if (!isInitialized || isLoading) return;
+                    
+                    if (doc.exists) {
+                        const datosRemotos = doc.data().datos;
+                        const timestamp = doc.data().ultimaActualizacion;
+                        
+                        console.log('🔄 Datos actualizados desde la nube:', timestamp);
+                        
+                        // Actualizar datos locales
+                        db = {
+                            materiasPrimas: datosRemotos.materiasPrimas || [],
+                            productos: datosRemotos.productos || [],
+                            movimientos: datosRemotos.movimientos || [],
+                            produccion: datosRemotos.produccion || [],
+                            empleados: datosRemotos.empleados || [],
+                            ingredientesTemp: []
+                        };
+                        
+                        // Actualizar interfaz
+                        cargarTodasLasVistas();
+                        actualizarDashboard();
+                        
+                        mostrarToast('🔄 Datos actualizados desde la nube', 'info');
+                    }
+                }, (error) => {
+                    console.error('Error en sincronización en tiempo real:', error);
+                });
+        }
+
+        // FUNCIONES DE DATOS MODIFICADAS
+        async function guardarDatos() {
+            try {
+                const exito = await guardarEnFirebase();
+                if (exito) {
+                    // También guardar en localStorage como respaldo
+                    localStorage.setItem('dbProduccionYasmin_backup', JSON.stringify(db));
+                    return true;
+                } else {
+                    throw new Error('Falló guardado en Firebase');
+                }
+            } catch (error) {
+                // Guardar en localStorage como respaldo temporal
+                localStorage.setItem('dbProduccionYasmin_backup', JSON.stringify(db));
+                mostrarToast('⚠️ Modo sin conexión - Cambios guardados localmente', 'warning');
+                return false;
+            }
+        }
+
+        async function cargarDatos() {
+            let datosCargados = null;
+
+            // Primero intentar desde Firebase
+            try {
+                datosCargados = await cargarDesdeFirebase();
+                isOnline = true;
+                actualizarEstadoConexion();
+            } catch (error) {
+                console.log('🌐 Sin conexión a Firebase');
+                isOnline = false;
+                actualizarEstadoConexion();
+            }
+
+            // Si no hay datos en Firebase, usar respaldo local
+            if (!datosCargados) {
+                const datosGuardados = localStorage.getItem('dbProduccionYasmin_backup');
+                if (datosGuardados) {
+                    datosCargados = JSON.parse(datosGuardados);
+                    mostrarToast('📱 Usando datos locales (sin conexión)', 'warning');
+                }
+            }
+
+            if (datosCargados) {
+                db = {
+                    materiasPrimas: datosCargados.materiasPrimas || [],
+                    productos: datosCargados.productos || [],
+                    movimientos: datosCargados.movimientos || [],
+                    produccion: datosCargados.produccion || [],
+                    empleados: datosCargados.empleados || [],
+                    ingredientesTemp: []
+                };
+            } else {
+                // Datos iniciales por defecto
+                db = {
+                    materiasPrimas: [
+                        {id: 'MP001', nombre: 'Pimienta Molida', unidad: 'gramos', stock: 5000, stockMin: 1000},
+                        {id: 'MP002', nombre: 'Sal Fina', unidad: 'gramos', stock: 8000, stockMin: 2000},
+                        {id: 'MP003', nombre: 'Orégano', unidad: 'gramos', stock: 3000, stockMin: 500}
+                    ],
+                    productos: [
+                        {
+                            id: 'PROD001', 
+                            nombre: 'Condimento BBQ', 
+                            descripcion: 'Mezcla especial',
+                            ingredientes: [
+                                {materiaId: 'MP001', cantidad: 10},
+                                {materiaId: 'MP002', cantidad: 5}
+                            ],
+                            ultimaEdicion: new Date().toISOString()
+                        }
+                    ],
+                    empleados: [
+                        {id: 'EMP001', nombre: 'María López'},
+                        {id: 'EMP002', nombre: 'Carlos Ruiz'}
+                    ],
+                    movimientos: [],
+                    produccion: [],
+                    ingredientesTemp: []
+                };
+                await guardarDatos();
+            }
+        }
+
+        async function sincronizarManual() {
+            mostrarToast('🔃 Sincronizando manualmente...', 'info');
+            await cargarDatos();
+            cargarTodasLasVistas();
+            actualizarDashboard();
+            mostrarToast('✅ Sincronización completada', 'success');
+        }
+
+        function actualizarEstadoConexion() {
+            const indicator = document.getElementById('statusIndicator');
+            isOnline = navigator.onLine;
+            
+            if (isOnline) {
+                indicator.textContent = 'En Línea ✅';
+                indicator.className = 'status-indicator status-online';
+            } else {
+                indicator.textContent = 'Sin Conexión ❌';
+                indicator.className = 'status-indicator status-offline';
+            }
+        }
+
+        // MENU LATERAL
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        // NAVEGACIÓN
+        function navegarTab(event, tabName) {
+            // Cerrar menú
+            toggleMenu();
+            
+            // Ocultar todos
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Desactivar botones
+            document.querySelectorAll('.menu-item').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Mostrar tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Activar botón
+            event.currentTarget.classList.add('active');
+            
+            // Cargar datos
+            switch(tabName) {
+                case 'dashboard':
+                    actualizarDashboard();
+                    break;
+                case 'materia-prima':
+                    cargarListaMaterias();
+                    break;
+                case 'entradas':
+                    cargarSelectMaterias('entradaMateria');
+                    cargarHistorialEntradas();
+                    break;
+                case 'salidas':
+                    cargarSelectMaterias('salidaMateria');
+                    cargarHistorialSalidas();
+                    break;
+                case 'produccion':
+                    cargarSelectEmpleados();
+                    cargarHistorialProduccion();
+                    break;
+                case 'productos':
+                    cargarListaProductos();
+                    break;
+                case 'empleados':
+                    cargarListaEmpleados();
+                    cargarRendimientoEmpleados();
+                    break;
+                case 'historial':
+                    cargarHistorialCompleto();
+                    break;
+            }
+        }
+
+        // DASHBOARD
+        function actualizarDashboard() {
+            document.getElementById('totalMaterias').textContent = db.materiasPrimas.length;
+            document.getElementById('totalProductos').textContent = db.productos.length;
+            
+            // Producción hoy
+            const hoy = new Date().toISOString().split('T')[0];
+            const produccionHoy = db.produccion
+                .filter(p => p.fecha === hoy)
+                .reduce((sum, p) => sum + p.cantidad, 0);
+            document.getElementById('produccionHoy').textContent = produccionHoy;
+            
+            // Alertas stock
+            const alertas = db.materiasPrimas.filter(m => m.stock < m.stockMin).length;
+            document.getElementById('alertasStock').textContent = alertas;
+            
+            // Top empleados
+            cargarTopEmpleados();
+        }
+
+        function cargarTopEmpleados() {
+            const inicioMes = new Date();
+            inicioMes.setDate(1);
+            
+            const produccionMes = db.produccion.filter(p => 
+                new Date(p.fecha) >= inicioMes
+            );
+            
+            const empleadosProduccion = {};
+            produccionMes.forEach(p => {
+                if (!empleadosProduccion[p.empleado]) {
+                    empleadosProduccion[p.empleado] = 0;
+                }
+                empleadosProduccion[p.empleado] += p.cantidad;
+            });
+            
+            const topEmpleados = Object.entries(empleadosProduccion)
+                .sort(([,a], [,b]) => b - a)
+                .slice(0, 3);
+            
+            let html = '';
+            topEmpleados.forEach(([empleadoId, cantidad], index) => {
+                const empleado = db.empleados.find(e => e.id === empleadoId);
+                if (empleado) {
+                    html += `
+                        <div class="list-item">
+                            <div class="list-item-header">
+                                <span class="list-item-title">${index + 1}. ${empleado.nombre}</span>
+                                <span class="list-item-value">${cantidad} u.</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            document.getElementById('topEmpleados').innerHTML = html || '<p>Sin datos este mes</p>';
+        }
+
+        // FLUJO DE MATERIAS PRIMAS
+        function mostrarFlujMaterias() {
+            document.getElementById('modalFlujoMaterias').classList.add('active');
+            cargarFlujoMaterias();
+        }
+
+        function cargarFlujoMaterias(filtroFecha = null, busqueda = '') {
+            let html = '';
+            
+            db.materiasPrimas.forEach(mp => {
+                if (busqueda && !mp.nombre.toLowerCase().includes(busqueda.toLowerCase())) {
+                    return;
+                }
+                
+                let entradas = db.movimientos
+                    .filter(m => m.materiaPrima === mp.id && m.tipo === 'ENTRADA');
+                let salidas = db.movimientos
+                    .filter(m => m.materiaPrima === mp.id && (m.tipo === 'SALIDA' || m.tipo === 'SALIDA_PRODUCCION'));
+                
+                if (filtroFecha) {
+                    entradas = entradas.filter(m => 
+                        new Date(m.fecha).toISOString().split('T')[0] === filtroFecha
+                    );
+                    salidas = salidas.filter(m => 
+                        new Date(m.fecha).toISOString().split('T')[0] === filtroFecha
+                    );
+                }
+                
+                const totalEntradas = entradas.reduce((sum, m) => sum + m.cantidad, 0);
+                const totalSalidas = salidas.reduce((sum, m) => sum + m.cantidad, 0);
+                
+                html += `
+                    <div class="list-item">
+                        <div class="list-item-header">
+                            <span class="list-item-title">${mp.nombre}</span>
+                            <span class="list-item-subtitle">${mp.unidad}</span>
+                        </div>
+                        <div class="flow-stats">
+                            <div class="flow-card flow-in">
+                                <div class="flow-value">+${totalEntradas}</div>
+                                <div class="flow-label">Total Entradas</div>
+                            </div>
+                            <div class="flow-card flow-out">
+                                <div class="flow-value">-${totalSalidas}</div>
+                                <div class="flow-label">Total Salidas</div>
+                            </div>
+                        </div>
+                        <div class="list-item-subtitle">Stock actual: ${mp.stock} ${mp.unidad}</div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('flujoMateriasContent').innerHTML = html || '<p>Sin datos</p>';
+        }
+
+        function filtrarFlujoMaterias() {
+            const fecha = document.getElementById('filtroFechaFlujo').value;
+            const busqueda = document.getElementById('buscarFlujoMateria').value;
+            cargarFlujoMaterias(fecha, busqueda);
+        }
+
+        function limpiarFiltroFlujo() {
+            document.getElementById('filtroFechaFlujo').value = '';
+            document.getElementById('buscarFlujoMateria').value = '';
+            cargarFlujoMaterias();
+        }
+
+        // DETALLE DE PRODUCTOS
+        function mostrarDetalleProductos() {
+            document.getElementById('modalDetalleProductos').classList.add('active');
+            cargarDetalleProductos();
+        }
+
+        function cargarDetalleProductos(filtroFecha = null, busqueda = '') {
+            const inicioMes = new Date();
+            inicioMes.setDate(1);
+            
+            let html = '';
+            
+            db.productos.forEach(prod => {
+                if (busqueda && !prod.nombre.toLowerCase().includes(busqueda.toLowerCase())) {
+                    return;
+                }
+                
+                let produccionProducto = db.produccion
+                    .filter(p => p.producto === prod.id);
+                
+                if (filtroFecha) {
+                    produccionProducto = produccionProducto.filter(p => p.fecha === filtroFecha);
+                } else {
+                    produccionProducto = produccionProducto.filter(p => 
+                        new Date(p.fecha) >= inicioMes
+                    );
+                }
+                
+                const totalProducido = produccionProducto.reduce((sum, p) => sum + p.cantidad, 0);
+                
+                html += `
+                    <div class="list-item">
+                        <div class="list-item-header">
+                            <span class="list-item-title">${prod.nombre}</span>
+                        </div>
+                        <div class="list-item-subtitle">${prod.descripcion || 'Sin descripción'}</div>
+                        <div class="stat-card" style="margin-top: 10px;">
+                            <div class="value">${totalProducido}</div>
+                            <div class="unit">unidades ${filtroFecha ? 'del día' : 'del mes'}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('detalleProductosContent').innerHTML = html || '<p>Sin productos</p>';
+        }
+
+        function filtrarDetalleProductos() {
+            const fecha = document.getElementById('filtroFechaProductos').value;
+            const busqueda = document.getElementById('buscarDetalleProducto').value;
+            cargarDetalleProductos(fecha, busqueda);
+        }
+
+        function limpiarFiltroProductos() {
+            document.getElementById('filtroFechaProductos').value = '';
+            document.getElementById('buscarDetalleProducto').value = '';
+            cargarDetalleProductos();
+        }
+
+        // DETALLE EMPLEADOS
+        function mostrarDetalleEmpleados() {
+            document.getElementById('modalDetalleEmpleados').classList.add('active');
+            cargarDetalleEmpleados();
+        }
+
+        function cargarDetalleEmpleados() {
+            const fechaFiltro = document.getElementById('filtroDetalleEmpleado').value;
+            let produccionFiltrada = db.produccion;
+            
+            if (fechaFiltro) {
+                produccionFiltrada = db.produccion.filter(p => p.fecha === fechaFiltro);
+            } else {
+                const inicioMes = new Date();
+                inicioMes.setDate(1);
+                produccionFiltrada = db.produccion.filter(p => 
+                    new Date(p.fecha) >= inicioMes
+                );
+            }
+            
+            const empleadosData = {};
+            
+            produccionFiltrada.forEach(p => {
+                const empleado = db.empleados.find(e => e.id === p.empleado);
+                const producto = db.productos.find(prod => prod.id === p.producto);
+                
+                if (empleado) {
+                    if (!empleadosData[empleado.nombre]) {
+                        empleadosData[empleado.nombre] = {};
+                    }
+                    
+                    if (!empleadosData[empleado.nombre][p.fecha]) {
+                        empleadosData[empleado.nombre][p.fecha] = [];
+                    }
+                    
+                    empleadosData[empleado.nombre][p.fecha].push({
+                        producto: producto?.nombre || 'Producto',
+                        cantidad: p.cantidad
+                    });
+                }
+            });
+            
+            let html = '';
+            for (const [empleado, fechas] of Object.entries(empleadosData)) {
+                html += `<div class="card"><div class="card-title">${empleado}</div>`;
+                
+                for (const [fecha, producciones] of Object.entries(fechas)) {
+                    let totalDia = producciones.reduce((sum, p) => sum + p.cantidad, 0);
+                    html += `
+                        <div class="employee-day-item">
+                            <div>
+                                <div style="font-weight: 600;">${new Date(fecha).toLocaleDateString('es')}</div>
+                                <div style="font-size: 0.85em; color: var(--text-light);">
+                                    ${producciones.map(p => `${p.producto}: ${p.cantidad}`).join(', ')}
+                                </div>
+                            </div>
+                            <div style="font-weight: 700;">${totalDia} u.</div>
+                        </div>
+                    `;
+                }
+                
+                html += `</div>`;
+            }
+            
+            document.getElementById('detalleEmpleadosContent').innerHTML = html || '<p>Sin datos para mostrar</p>';
+        }
+
+        // MATERIAS PRIMAS
+        function cargarListaMaterias() {
+            let html = '';
+            db.materiasPrimas.forEach(mp => {
+                const stockBajo = mp.stock < mp.stockMin;
+                const stockClass = stockBajo ? 'stock-critical' : mp.stock < mp.stockMin * 1.5 ? 'stock-low' : 'stock-ok';
+                
+                html += `
+                    <div class="list-item materia-item">
+                        <div class="list-item-header">
+                            <span class="list-item-title">${mp.nombre}</span>
+                            <span class="list-item-value ${stockClass}">
+                                ${mp.stock} ${mp.unidad}
+                            </span>
+                        </div>
+                        <div class="list-item-subtitle">Stock mínimo: ${mp.stockMin} ${mp.unidad}</div>
+                        <div class="list-item-actions">
+                            <button class="btn btn-sm btn-info" onclick="verMovimientosMateria('${mp.id}')">Movimientos</button>
+                            <button class="btn btn-sm btn-primary" onclick="editarMateria('${mp.id}')">Editar</button>
+                            <button class="btn btn-sm btn-danger" onclick="eliminarMateria('${mp.id}')">Eliminar</button>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('listaMaterias').innerHTML = html;
+        }
+
+        function filtrarMaterias() {
+            const busqueda = document.getElementById('buscarMateria').value.toLowerCase();
+            const items = document.querySelectorAll('.materia-item');
+            
+            items.forEach(item => {
+                const nombre = item.querySelector('.list-item-title').textContent.toLowerCase();
+                item.style.display = nombre.includes(busqueda) ? 'block' : 'none';
+            });
+        }
+
+        function verMovimientosMateria(materiaId) {
+            const materia = db.materiasPrimas.find(m => m.id === materiaId);
+            const movimientos = db.movimientos.filter(m => m.materiaPrima === materiaId);
+            
+            document.getElementById('tituloMovimientosMP').textContent = 
+                `Movimientos de ${materia.nombre}`;
+            
+            let html = '';
+            movimientos.sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).forEach(mov => {
+                const color = mov.tipo === 'ENTRADA' ? 'var(--success)' : 
+                            mov.tipo === 'SALIDA_PRODUCCION' ? 'var(--warning)' : 'var(--danger)';
+                const signo = mov.tipo === 'ENTRADA' ? '+' : '-';
+                
+                html += `
+                    <div class="history-item" style="border-left-color: ${color};">
+                        <div class="history-date">${new Date(mov.fecha).toLocaleString('es')}</div>
+                        <div class="history-info">
+                            <span class="badge" style="background: ${color}22; color: ${color};">
+                                ${mov.tipo.replace('_', ' ')}
+                            </span>
+                            <span class="history-amount" style="color: ${color};">
+                                ${signo}${mov.cantidad} ${materia.unidad}
+                            </span>
+                        </div>
+                        <div class="list-item-subtitle">${mov.motivo}</div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('movimientosMPContent').innerHTML = html || '<p>Sin movimientos registrados para esta materia prima</p>';
+            document.getElementById('modalMovimientosMP').classList.add('active');
+        }
+
+        function mostrarModalMateria() {
+            document.getElementById('modalMateriaTitle').textContent = 'Nueva Materia Prima';
+            document.getElementById('formMateria').reset();
+            document.getElementById('materiaId').value = '';
+            document.getElementById('modalMateria').classList.add('active');
+        }
+
+        function editarMateria(id) {
+            const materia = db.materiasPrimas.find(m => m.id === id);
+            if (materia) {
+                document.getElementById('modalMateriaTitle').textContent = 'Editar Materia Prima';
+                document.getElementById('materiaId').value = materia.id;
+                document.getElementById('materiaNombre').value = materia.nombre;
+                document.getElementById('materiaUnidad').value = materia.unidad;
+                document.getElementById('materiaStockMin').value = materia.stockMin;
+                document.getElementById('materiaStock').value = materia.stock;
+                document.getElementById('modalMateria').classList.add('active');
+            }
+        }
+
+        async function guardarMateria(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('materiaId').value;
+            const materiaData = {
+                nombre: document.getElementById('materiaNombre').value,
+                unidad: document.getElementById('materiaUnidad').value,
+                stockMin: parseFloat(document.getElementById('materiaStockMin').value),
+                stock: parseFloat(document.getElementById('materiaStock').value)
+            };
+            
+            if (id) {
+                const index = db.materiasPrimas.findIndex(m => m.id === id);
+                if (index !== -1) {
+                    db.materiasPrimas[index] = { ...db.materiasPrimas[index], ...materiaData };
+                }
+            } else {
+                materiaData.id = 'MP' + String(db.materiasPrimas.length + 1).padStart(3, '0');
+                db.materiasPrimas.push(materiaData);
+            }
+            
+            await guardarDatos();
+            cerrarModal('modalMateria');
+            cargarListaMaterias();
+            mostrarToast(id ? 'Materia prima actualizada' : 'Materia prima agregada', 'success');
+        }
+
+        async function eliminarMateria(id) {
+            if (confirm('¿Está seguro de eliminar esta materia prima?')) {
+                db.materiasPrimas = db.materiasPrimas.filter(m => m.id !== id);
+                await guardarDatos();
+                cargarListaMaterias();
+                mostrarToast('Materia prima eliminada', 'success');
+            }
+        }
+
+        // PRODUCTOS
+        function cargarListaProductos() {
+            let html = '';
+            db.productos.forEach(p => {
+                let ingredientesText = '';
+                if (p.ingredientes && p.ingredientes.length > 0) {
+                    p.ingredientes.forEach(ing => {
+                        const mp = db.materiasPrimas.find(m => m.id === ing.materiaId);
+                        if (mp) {
+                            ingredientesText += `${mp.nombre}: ${ing.cantidad} ${mp.unidad}, `;
+                        }
+                    });
+                    ingredientesText = ingredientesText.slice(0, -2);
+                }
+                
+                // Calcular cantidad producible
+                const capacidad = calcularCapacidadProduccion(p);
+                
+                // Formatear fecha de última edición con fecha y hora
+                const fechaEdicion = p.ultimaEdicion ? new Date(p.ultimaEdicion).toLocaleString('es') : 'No registrada';
+                
+                html += `
+                    <div class="list-item producto-item">
+                        <div class="list-item-header">
+                            <span class="list-item-title">${p.nombre}</span>
+                        </div>
+                        <div class="list-item-subtitle">${p.descripcion || 'Sin descripción'}</div>
+                        <div class="list-item-subtitle" style="margin-top: 5px;">
+                            <strong>Materias primas:</strong> ${ingredientesText || 'Sin materias primas'}
+                        </div>
+                        <div class="production-capacity">
+                            <div class="capacity-value">${capacidad.maxProducible} unidades producibles</div>
+                            <div class="capacity-details">
+                                ${capacidad.limitante ? 
+                                    `Limitado por: <span class="capacity-warning">${capacidad.limitante.nombre}</span> (${capacidad.limitante.stockDisponible} ${capacidad.limitante.unidad} disponible)` : 
+                                    'Stock suficiente'
+                                }
+                            </div>
+                        </div>
+                        <div class="last-edited">
+                            Última edición: ${fechaEdicion}
+                        </div>
+                        <div class="list-item-actions" style="grid-template-columns: 1fr 1fr;">
+                            <button class="btn btn-sm btn-primary" onclick="editarProducto('${p.id}')">Editar</button>
+                            <button class="btn btn-sm btn-danger" onclick="eliminarProducto('${p.id}')">Eliminar</button>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('listaProductos').innerHTML = html;
+        }
+
+        // CALCULAR CAPACIDAD DE PRODUCCIÓN
+        function calcularCapacidadProduccion(producto) {
+            if (!producto.ingredientes || producto.ingredientes.length === 0) {
+                return { maxProducible: 0, limitante: null };
+            }
+            
+            let maxProducible = Infinity;
+            let limitante = null;
+            
+            producto.ingredientes.forEach(ing => {
+                const materia = db.materiasPrimas.find(m => m.id === ing.materiaId);
+                if (materia) {
+                    const unidadesPosibles = Math.floor(materia.stock / ing.cantidad);
+                    
+                    if (unidadesPosibles < maxProducible) {
+                        maxProducible = unidadesPosibles;
+                        limitante = {
+                            nombre: materia.nombre,
+                            stockDisponible: materia.stock,
+                            unidad: materia.unidad,
+                            requerido: ing.cantidad
+                        };
+                    }
+                }
+            });
+            
+            // Si no hay ingredientes válidos
+            if (maxProducible === Infinity) {
+                maxProducible = 0;
+            }
+            
+            return { maxProducible, limitante };
+        }
+
+        function filtrarProductos() {
+            const busqueda = document.getElementById('buscarProducto').value.toLowerCase();
+            const items = document.querySelectorAll('.producto-item');
+            
+            items.forEach(item => {
+                const nombre = item.querySelector('.list-item-title').textContent.toLowerCase();
+                item.style.display = nombre.includes(busqueda) ? 'block' : 'none';
+            });
+        }
+
+        function mostrarModalProducto() {
+            document.getElementById('modalProductoTitle').textContent = 'Nuevo Producto';
+            document.getElementById('formProducto').reset();
+            document.getElementById('productoId').value = '';
+            db.ingredientesTemp = [];
+            actualizarListaIngredientes();
+            document.getElementById('modalProducto').classList.add('active');
+        }
+
+        function editarProducto(id) {
+            const producto = db.productos.find(p => p.id === id);
+            if (producto) {
+                document.getElementById('modalProductoTitle').textContent = 'Editar Producto';
+                document.getElementById('productoId').value = producto.id;
+                document.getElementById('productoNombre').value = producto.nombre;
+                document.getElementById('productoDescripcion').value = producto.descripcion || '';
+                
+                db.ingredientesTemp = producto.ingredientes ? [...producto.ingredientes] : [];
+                actualizarListaIngredientes();
+                
+                document.getElementById('modalProducto').classList.add('active');
+            }
+        }
+
+        function agregarIngrediente() {
+            db.ingredientesTemp.push({ materiaId: '', cantidad: 0 });
+            actualizarListaIngredientes();
+        }
+
+        function actualizarListaIngredientes() {
+            let html = '';
+            db.ingredientesTemp.forEach((ing, index) => {
+                html += `
+                    <div class="ingredient-item">
+                        <div class="form-group">
+                            <label>Materia Prima</label>
+                            <select class="form-control" onchange="updateIngrediente(${index}, 'materiaId', this.value)">
+                                <option value="">Seleccionar...</option>
+                                ${db.materiasPrimas.map(mp => 
+                                    `<option value="${mp.id}" ${ing.materiaId === mp.id ? 'selected' : ''}>
+                                        ${mp.nombre} (${mp.unidad})
+                                    </option>`
+                                ).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Cantidad por unidad</label>
+                            <input type="number" class="form-control" value="${ing.cantidad}" 
+                                   onchange="updateIngrediente(${index}, 'cantidad', this.value)"
+                                   min="0.01" step="0.01">
+                        </div>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="eliminarIngrediente(${index})">
+                            Eliminar
+                        </button>
+                    </div>
+                `;
+            });
+            document.getElementById('ingredientesContainer').innerHTML = html;
+        }
+
+        function updateIngrediente(index, campo, valor) {
+            if (campo === 'cantidad') {
+                db.ingredientesTemp[index][campo] = parseFloat(valor);
+            } else {
+                db.ingredientesTemp[index][campo] = valor;
+            }
+        }
+
+        function eliminarIngrediente(index) {
+            db.ingredientesTemp.splice(index, 1);
+            actualizarListaIngredientes();
+        }
+
+        async function guardarProducto(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('productoId').value;
+            const productoData = {
+                nombre: document.getElementById('productoNombre').value,
+                descripcion: document.getElementById('productoDescripcion').value,
+                ingredientes: db.ingredientesTemp.filter(ing => ing.materiaId && ing.cantidad > 0),
+                ultimaEdicion: new Date().toISOString()
+            };
+            
+            if (id) {
+                const index = db.productos.findIndex(p => p.id === id);
+                if (index !== -1) {
+                    db.productos[index] = { ...db.productos[index], ...productoData };
+                }
+            } else {
+                productoData.id = 'PROD' + String(db.productos.length + 1).padStart(3, '0');
+                db.productos.push(productoData);
+            }
+            
+            await guardarDatos();
+            cerrarModal('modalProducto');
+            cargarListaProductos();
+            mostrarToast(id ? 'Producto actualizado' : 'Producto agregado', 'success');
+        }
+
+        async function eliminarProducto(id) {
+            if (confirm('¿Está seguro de eliminar este producto?')) {
+                db.productos = db.productos.filter(p => p.id !== id);
+                await guardarDatos();
+                cargarListaProductos();
+                mostrarToast('Producto eliminado', 'success');
+            }
+        }
+
+        // EMPLEADOS
+        function cargarListaEmpleados() {
+            let html = '';
+            db.empleados.forEach(emp => {
+                html += `
+                    <div class="employee-item">
+                        <div>
+                            <div class="employee-name">${emp.nombre}</div>
+                        </div>
+                        <button class="btn btn-sm btn-danger" style="width: auto;" onclick="eliminarEmpleado('${emp.id}')">
+                            Eliminar
+                        </button>
+                    </div>
+                `;
+            });
+            document.getElementById('listaEmpleados').innerHTML = html || '<p>No hay empleados registrados</p>';
+        }
+
+        function cargarRendimientoEmpleados() {
+            const inicioMes = new Date();
+            inicioMes.setDate(1);
+            
+            const produccionMes = db.produccion.filter(p => 
+                new Date(p.fecha) >= inicioMes
+            );
+            
+            const empleadosProduccion = {};
+            let maxProduccion = 0;
+            
+            db.empleados.forEach(emp => {
+                empleadosProduccion[emp.id] = 0;
+            });
+            
+            produccionMes.forEach(p => {
+                if (empleadosProduccion[p.empleado] !== undefined) {
+                    empleadosProduccion[p.empleado] += p.cantidad;
+                    if (empleadosProduccion[p.empleado] > maxProduccion) {
+                        maxProduccion = empleadosProduccion[p.empleado];
+                    }
+                }
+            });
+            
+            let html = '';
+            db.empleados.forEach(emp => {
+                const produccion = empleadosProduccion[emp.id] || 0;
+                const porcentaje = maxProduccion > 0 ? (produccion / maxProduccion * 100) : 0;
+                
+                html += `
+                    <div class="employee-performance">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>${emp.nombre}</span>
+                            <span style="font-weight: 600;">${produccion} u.</span>
+                        </div>
+                        <div class="performance-bar">
+                            <div class="performance-fill" style="width: ${porcentaje}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('rendimientoEmpleados').innerHTML = html || '<p>Sin datos de producción</p>';
+        }
+
+        function mostrarModalEmpleado() {
+            document.getElementById('formEmpleado').reset();
+            document.getElementById('modalEmpleado').classList.add('active');
+        }
+
+        async function guardarEmpleado(event) {
+            event.preventDefault();
+            
+            const nuevoEmpleado = {
+                id: 'EMP' + String(db.empleados.length + 1).padStart(3, '0'),
+                nombre: document.getElementById('empleadoNombre').value
+            };
+            
+            db.empleados.push(nuevoEmpleado);
+            await guardarDatos();
+            
+            cerrarModal('modalEmpleado');
+            cargarListaEmpleados();
+            cargarRendimientoEmpleados();
+            mostrarToast('Empleado agregado', 'success');
+        }
+
+        async function eliminarEmpleado(id) {
+            if (confirm('¿Está seguro de eliminar este empleado?')) {
+                db.empleados = db.empleados.filter(e => e.id !== id);
+                await guardarDatos();
+                cargarListaEmpleados();
+                cargarRendimientoEmpleados();
+                mostrarToast('Empleado eliminado', 'success');
+            }
+        }
+
+        // ENTRADAS
+        function cargarSelectMaterias(selectId) {
+            const select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">Seleccionar...</option>';
+            
+            db.materiasPrimas.forEach(mp => {
+                const option = document.createElement('option');
+                option.value = mp.id;
+                option.textContent = `${mp.nombre} (${mp.unidad})`;
+                select.appendChild(option);
+            });
+        }
+
+        function cargarSelectEmpleados() {
+            const select = document.getElementById('produccionEmpleado');
+            select.innerHTML = '<option value="">Seleccionar...</option>';
+            
+            db.empleados.forEach(emp => {
+                const option = document.createElement('option');
+                option.value = emp.id;
+                option.textContent = emp.nombre;
+                select.appendChild(option);
+            });
+        }
+
+        function mostrarStock() {
+            const materiaPrimaId = document.getElementById('salidaMateria').value;
+            const mp = db.materiasPrimas.find(m => m.id === materiaPrimaId);
+            if (mp) {
+                document.getElementById('stockDisponible').value = `${mp.stock} ${mp.unidad}`;
+            } else {
+                document.getElementById('stockDisponible').value = '';
+            }
+        }
+
+        // PRODUCCIÓN - LISTA VERTICAL
+        let contadorProductos = 0;
+
+        function agregarProductoProduccion() {
+            const lista = document.getElementById('listaProduccion');
+            contadorProductos++;
+            
+            const productoItem = document.createElement('div');
+            productoItem.className = 'production-item';
+            productoItem.id = `producto-${contadorProductos}`;
+            
+            productoItem.innerHTML = `
+                <div class="production-item-header">
+                    <div class="production-item-title">Producto ${contadorProductos}</div>
+                    <div class="production-item-actions">
+                        <button type="button" class="btn btn-sm btn-danger" onclick="eliminarProductoProduccion('${contadorProductos}')">
+                            ❌
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Producto</label>
+                    <select class="form-control" id="producto-${contadorProductos}" required onchange="actualizarCapacidadProduccion(${contadorProductos})">
+                        <option value="">Seleccionar...</option>
+                        ${db.productos.map(p => `<option value="${p.id}">${p.nombre}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Cantidad</label>
+                    <input type="number" class="form-control" id="cantidad-${contadorProductos}" 
+                           placeholder="0" required min="1" onchange="validarCantidadProduccion(${contadorProductos})">
+                </div>
+                <div id="capacidad-${contadorProductos}" class="production-capacity">
+                    Seleccione un producto para ver la capacidad de producción
+                </div>
+            `;
+            
+            lista.appendChild(productoItem);
+        }
+
+        function actualizarCapacidadProduccion(productoId) {
+            const productoSelect = document.getElementById(`producto-${productoId}`);
+            const capacidadDiv = document.getElementById(`capacidad-${productoId}`);
+            
+            if (!productoSelect || !capacidadDiv) return;
+            
+            if (productoSelect.value) {
+                const producto = db.productos.find(p => p.id === productoSelect.value);
+                if (producto) {
+                    const capacidad = calcularCapacidadProduccion(producto);
+                    
+                    // Actualizar la información de capacidad
+                    capacidadDiv.innerHTML = `
+                        <div class="capacity-value">${capacidad.maxProducible} unidades producibles</div>
+                        <div class="capacity-details">
+                            ${capacidad.limitante ? 
+                                `Limitado por: <span class="capacity-warning">${capacidad.limitante.nombre}</span> (${capacidad.limitante.stockDisponible} ${capacidad.limitante.unidad} disponible)` : 
+                                'Stock suficiente'
+                            }
+                        </div>
+                    `;
+                    
+                    // Actualizar el input de cantidad con el máximo
+                    const cantidadInput = document.getElementById(`cantidad-${productoId}`);
+                    if (cantidadInput) {
+                        cantidadInput.max = capacidad.maxProducible;
+                        
+                        // Si no hay materia prima disponible, deshabilitar el input
+                        if (capacidad.maxProducible === 0) {
+                            cantidadInput.disabled = true;
+                            cantidadInput.placeholder = "No hay materia prima disponible";
+                            cantidadInput.value = "";
+                        } else {
+                            cantidadInput.disabled = false;
+                            cantidadInput.placeholder = "0";
+                        }
+                    }
+                }
+            } else {
+                capacidadDiv.innerHTML = 'Seleccione un producto para ver la capacidad de producción';
+                const cantidadInput = document.getElementById(`cantidad-${productoId}`);
+                if (cantidadInput) {
+                    cantidadInput.disabled = false;
+                    cantidadInput.placeholder = "0";
+                    cantidadInput.value = "";
+                }
+            }
+        }
+
+        function validarCantidadProduccion(productoId) {
+            const cantidadInput = document.getElementById(`cantidad-${productoId}`);
+            if (!cantidadInput) return;
+            
+            const max = parseInt(cantidadInput.max);
+            const valor = parseInt(cantidadInput.value);
+            
+            if (valor > max) {
+                cantidadInput.value = max;
+                mostrarToast(`La cantidad no puede exceder ${max} unidades`, 'error');
+            }
+        }
+
+        function eliminarProductoProduccion(productoId) {
+            const productoItem = document.getElementById(`producto-${productoId}`);
+            if (productoItem) {
+                productoItem.remove();
+            }
+            // No permitir eliminar el último producto
+            const productosRestantes = document.querySelectorAll('#listaProduccion .production-item').length;
+            if (productosRestantes === 0) {
+                agregarProductoProduccion();
+            }
+        }
+
+        async function registrarProduccion(event) {
+            event.preventDefault();
+            
+            const fecha = document.getElementById('produccionFecha').value;
+            const empleado = document.getElementById('produccionEmpleado').value;
+            
+            // Obtener todos los productos de la lista
+            const productosItems = document.querySelectorAll('#listaProduccion .production-item');
+            let productosValidos = false;
+            let producciones = [];
+            
+            // Verificar que al menos un producto tenga datos válidos y recolectar los datos
+            for (let i = 0; i < productosItems.length; i++) {
+                const item = productosItems[i];
+                const productoSelect = item.querySelector('select');
+                const cantidadInput = item.querySelector('input[type="number"]');
+                
+                if (!productoSelect || !cantidadInput) continue;
+                
+                const producto = productoSelect.value;
+                const cantidad = parseInt(cantidadInput.value);
+                
+                if (producto && cantidad > 0) {
+                    // Verificar que haya materia prima disponible
+                    const productoObj = db.productos.find(p => p.id === producto);
+                    if (productoObj) {
+                        const capacidad = calcularCapacidadProduccion(productoObj);
+                        if (cantidad > capacidad.maxProducible) {
+                            mostrarToast(`No hay suficiente materia prima para producir ${cantidad} unidades de ${productoObj.nombre}. Máximo: ${capacidad.maxProducible}`, 'error');
+                            return; // Salir inmediatamente si hay un error
+                        }
+                    }
+                    
+                    productosValidos = true;
+                    producciones.push({ producto, cantidad });
+                }
+            }
+            
+            if (!productosValidos) {
+                mostrarToast('Debe agregar al menos un producto con cantidad válida', 'error');
+                return;
+            }
+            
+            // Verificar que todos los productos tengan materia prima disponible
+            for (const prod of producciones) {
+                const producto = db.productos.find(p => p.id === prod.producto);
+                if (producto) {
+                    const capacidad = calcularCapacidadProduccion(producto);
+                    if (prod.cantidad > capacidad.maxProducible) {
+                        mostrarToast(`No hay suficiente materia prima para producir ${prod.cantidad} unidades de ${producto.nombre}. Máximo: ${capacidad.maxProducible}`, 'error');
+                        return;
+                    }
+                }
+            }
+            
+            // Procesar cada producción
+            producciones.forEach(prod => {
+                const { producto, cantidad } = prod;
+                
+                const produccion = {
+                    id: 'PROD' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+                    fecha: fecha,
+                    empleado: empleado,
+                    producto: producto,
+                    cantidad: cantidad
+                };
+                
+                db.produccion.push(produccion);
+                
+                // Calcular y registrar consumo de materias primas
+                const prodReceta = db.productos.find(p => p.id === producto);
+                if (prodReceta && prodReceta.ingredientes) {
+                    prodReceta.ingredientes.forEach(ing => {
+                        const consumoTotal = ing.cantidad * cantidad;
+                        const movimiento = {
+                            id: 'MOV' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+                            fecha: new Date().toISOString(),
+                            tipo: 'SALIDA_PRODUCCION',
+                            materiaPrima: ing.materiaId,
+                            cantidad: consumoTotal,
+                            motivo: 'Producción: ' + prodReceta.nombre
+                        };
+                        db.movimientos.push(movimiento);
+                        
+                        // Actualizar stock
+                        const mp = db.materiasPrimas.find(m => m.id === ing.materiaId);
+                        if (mp) {
+                            mp.stock -= consumoTotal;
+                        }
+                    });
+                }
+            });
+            
+            await guardarDatos();
+            mostrarToast('Producción registrada exitosamente', 'success');
+            
+            // Limpiar formulario
+            document.getElementById('formProduccion').reset();
+            document.getElementById('produccionFecha').value = new Date().toISOString().split('T')[0];
+            
+            // Limpiar lista de productos y agregar uno vacío
+            document.getElementById('listaProduccion').innerHTML = '';
+            agregarProductoProduccion();
+            
+            cargarHistorialProduccion();
+            actualizarDashboard();
+        }
+
+        function cargarHistorialProduccion(filtroFecha = null) {
+            let produccion = [...db.produccion];
+            
+            if (filtroFecha) {
+                produccion = produccion.filter(p => p.fecha === filtroFecha);
+            }
+            
+            produccion = produccion.sort((a, b) => new Date(b.fecha + 'T' + b.id) - new Date(a.fecha + 'T' + a.id)).slice(0, 20);
+            
+            let html = '';
+            produccion.forEach(prod => {
+                const empleado = db.empleados.find(e => e.id === prod.empleado);
+                const producto = db.productos.find(p => p.id === prod.producto);
+                html += `
+                    <div class="history-item" style="border-left-color: var(--info);">
+                        <div class="history-date">${new Date(prod.fecha).toLocaleDateString('es')}</div>
+                        <div class="history-info">
+                            <span class="history-type">${empleado ? empleado.nombre : 'Empleado'}</span>
+                            <span class="history-amount" style="color: var(--info);">
+                                ${prod.cantidad} u.
+                            </span>
+                        </div>
+                        <div class="list-item-subtitle">${producto ? producto.nombre : 'Producto'}</div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('historialProduccion').innerHTML = html || '<p>Sin producción registrada</p>';
+        }
+
+        function filtrarProduccion() {
+            const fecha = document.getElementById('filtroFechaProduccion').value;
+            cargarHistorialProduccion(fecha);
+        }
+
+        function limpiarFiltroProduccion() {
+            document.getElementById('filtroFechaProduccion').value = '';
+            cargarHistorialProduccion();
+        }
+
+        async function registrarEntrada(event) {
+            event.preventDefault();
+            
+            const materiaPrimaId = document.getElementById('entradaMateria').value;
+            const cantidad = parseFloat(document.getElementById('entradaCantidad').value);
+            
+            const movimiento = {
+                id: 'MOV' + Date.now(),
+                fecha: new Date().toISOString(),
+                tipo: 'ENTRADA',
+                materiaPrima: materiaPrimaId,
+                cantidad: cantidad,
+                motivo: document.getElementById('entradaMotivo').value
+            };
+            
+            db.movimientos.push(movimiento);
+            
+            // Actualizar stock
+            const mp = db.materiasPrimas.find(m => m.id === materiaPrimaId);
+            if (mp) {
+                mp.stock += cantidad;
+            }
+            
+            await guardarDatos();
+            mostrarToast('Entrada registrada', 'success');
+            document.getElementById('formEntrada').reset();
+            cargarHistorialEntradas();
+            actualizarDashboard();
+        }
+
+        function cargarHistorialEntradas(filtroFecha = null) {
+            let entradas = db.movimientos.filter(m => m.tipo === 'ENTRADA');
+            
+            if (filtroFecha) {
+                entradas = entradas.filter(m => 
+                    new Date(m.fecha).toISOString().split('T')[0] === filtroFecha
+                );
+            }
+            
+            entradas = entradas.sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 20);
+            
+            let html = '';
+            entradas.forEach(mov => {
+                const mp = db.materiasPrimas.find(m => m.id === mov.materiaPrima);
+                html += `
+                    <div class="history-item" style="border-left-color: var(--success);">
+                        <div class="history-date">${new Date(mov.fecha).toLocaleString('es')}</div>
+                        <div class="history-info">
+                            <span class="history-type">${mp ? mp.nombre : 'Material'}</span>
+                            <span class="history-amount" style="color: var(--success);">
+                                +${mov.cantidad} ${mp ? mp.unidad : ''}
+                            </span>
+                        </div>
+                        <div class="list-item-subtitle">${mov.motivo}</div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('historialEntradas').innerHTML = html || '<p>Sin entradas registradas</p>';
+        }
+
+        function filtrarEntradas() {
+            const fecha = document.getElementById('filtroFechaEntradas').value;
+            cargarHistorialEntradas(fecha);
+        }
+
+        function limpiarFiltroEntradas() {
+            document.getElementById('filtroFechaEntradas').value = '';
+            cargarHistorialEntradas();
+        }
+
+        // SALIDAS
+        async function registrarSalida(event) {
+            event.preventDefault();
+            
+            const materiaPrimaId = document.getElementById('salidaMateria').value;
+            const cantidad = parseFloat(document.getElementById('salidaCantidad').value);
+            
+            const movimiento = {
+                id: 'MOV' + Date.now(),
+                fecha: new Date().toISOString(),
+                tipo: 'SALIDA',
+                materiaPrima: materiaPrimaId,
+                cantidad: cantidad,
+                motivo: document.getElementById('salidaMotivo').value
+            };
+            
+            db.movimientos.push(movimiento);
+            
+            // Actualizar stock
+            const mp = db.materiasPrimas.find(m => m.id === materiaPrimaId);
+            if (mp) {
+                mp.stock -= cantidad;
+            }
+            
+            await guardarDatos();
+            mostrarToast('Salida registrada', 'success');
+            document.getElementById('formSalida').reset();
+            cargarHistorialSalidas();
+            actualizarDashboard();
+        }
+
+        function cargarHistorialSalidas(filtroFecha = null) {
+            let salidas = db.movimientos.filter(m => m.tipo === 'SALIDA');
+            
+            if (filtroFecha) {
+                salidas = salidas.filter(m => 
+                    new Date(m.fecha).toISOString().split('T')[0] === filtroFecha
+                );
+            }
+            
+            salidas = salidas.sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 20);
+            
+            let html = '';
+            salidas.forEach(mov => {
+                const mp = db.materiasPrimas.find(m => m.id === mov.materiaPrima);
+                html += `
+                    <div class="history-item" style="border-left-color: var(--danger);">
+                        <div class="history-date">${new Date(mov.fecha).toLocaleString('es')}</div>
+                        <div class="history-info">
+                            <span class="history-type">${mp ? mp.nombre : 'Material'}</span>
+                            <span class="history-amount" style="color: var(--danger);">
+                                -${mov.cantidad} ${mp ? mp.unidad : ''}
+                            </span>
+                        </div>
+                        <div class="list-item-subtitle">${mov.motivo}</div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('historialSalidas').innerHTML = html || '<p>Sin salidas registradas</p>';
+        }
+
+        function filtrarSalidas() {
+            const fecha = document.getElementById('filtroFechaSalidas').value;
+            cargarHistorialSalidas(fecha);
+        }
+
+        function limpiarFiltroSalidas() {
+            document.getElementById('filtroFechaSalidas').value = '';
+            cargarHistorialSalidas();
+        }
+
+        // HISTORIAL GENERAL
+        function cargarHistorialCompleto(filtroFecha = null) {
+            let todosMovimientos = [
+                ...db.movimientos.map(m => ({...m, tipoItem: 'MOVIMIENTO'})),
+                ...db.produccion.map(p => ({...p, tipoItem: 'PRODUCCION'}))
+            ];
+            
+            if (filtroFecha) {
+                todosMovimientos = todosMovimientos.filter(item => 
+                    new Date(item.fecha).toISOString().split('T')[0] === filtroFecha
+                );
+            }
+            
+            todosMovimientos = todosMovimientos.sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 30);
+            
+            let html = '';
+            todosMovimientos.forEach(item => {
+                if (item.tipoItem === 'MOVIMIENTO') {
+                    const mp = db.materiasPrimas.find(m => m.id === item.materiaPrima);
+                    const color = item.tipo === 'ENTRADA' ? 'var(--success)' : 
+                                item.tipo === 'SALIDA_PRODUCCION' ? 'var(--warning)' : 'var(--danger)';
+                    const signo = item.tipo === 'ENTRADA' ? '+' : '-';
+                    const icono = item.tipo === 'ENTRADA' ? '⬆️' : 
+                                item.tipo === 'SALIDA_PRODUCCION' ? '🏭' : '⬇️';
+                    
+                    html += `
+                        <div class="history-item" style="border-left-color: ${color};">
+                            <div class="history-date">${new Date(item.fecha).toLocaleString('es')}</div>
+                            <div class="history-info">
+                                <span class="history-type">${icono} ${mp ? mp.nombre : 'Material'}</span>
+                                <span class="history-amount" style="color: ${color};">
+                                    ${signo}${item.cantidad} ${mp ? mp.unidad : ''}
+                                </span>
+                            </div>
+                            <div class="list-item-subtitle">${item.motivo}</div>
+                        </div>
+                    `;
+                } else {
+                    const empleado = db.empleados.find(e => e.id === item.empleado);
+                    const producto = db.productos.find(p => p.id === item.producto);
+                    html += `
+                        <div class="history-item" style="border-left-color: var(--info);">
+                            <div class="history-date">${new Date(item.fecha).toLocaleDateString('es')}</div>
+                            <div class="history-info">
+                                <span class="history-type">🏭 ${empleado ? empleado.nombre : 'Empleado'}</span>
+                                <span class="history-amount" style="color: var(--info);">
+                                    ${item.cantidad} u.
+                                </span>
+                            </div>
+                            <div class="list-item-subtitle">${producto ? producto.nombre : 'Producto'}</div>
+                        </div>
+                    `;
+                }
+            });
+            
+            document.getElementById('historialCompleto').innerHTML = html || '<p>Sin historial disponible</p>';
+        }
+
+        function filtrarHistorialGeneral() {
+            const fecha = document.getElementById('filtroFechaGeneral').value;
+            cargarHistorialCompleto(fecha);
+        }
+
+        function limpiarFiltroGeneral() {
+            document.getElementById('filtroFechaGeneral').value = '';
+            cargarHistorialCompleto();
+        }
+
+        // EXPORTAR E IMPORTAR
+        function exportarDatos() {
+            const datos = {
+                materiasPrimas: db.materiasPrimas,
+                productos: db.productos,
+                movimientos: db.movimientos,
+                produccion: db.produccion,
+                empleados: db.empleados,
+                fechaExportacion: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup_manufactura_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            mostrarToast('Datos exportados correctamente', 'success');
+        }
+
+        async function importarDatos(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const datosImportados = JSON.parse(e.target.result);
+                    
+                    if (confirm('¿Está seguro de importar estos datos? Se reemplazarán todos los datos actuales.')) {
+                        // Validar estructura básica y asegurar que todos los arrays existan
+                        db = {
+                            materiasPrimas: datosImportados.materiasPrimas || [],
+                            productos: datosImportados.productos || [],
+                            movimientos: datosImportados.movimientos || [],
+                            produccion: datosImportados.produccion || [],
+                            empleados: datosImportados.empleados || [],
+                            ingredientesTemp: []
+                        };
+                        
+                        await guardarDatos();
+                        cargarTodasLasVistas();
+                        actualizarDashboard();
+                        
+                        mostrarToast('Datos importados correctamente', 'success');
+                    }
+                } catch (error) {
+                    mostrarToast('Error al importar el archivo: ' + error.message, 'error');
+                    console.error('Error importando:', error);
+                }
+            };
+            reader.readAsText(file);
+            
+            // Limpiar input
+            event.target.value = '';
+        }
+
+        // CARGAR TODAS LAS VISTAS
+        function cargarTodasLasVistas() {
+            cargarListaMaterias();
+            cargarSelectMaterias('entradaMateria');
+            cargarSelectMaterias('salidaMateria');
+            cargarSelectEmpleados();
+            cargarListaProductos();
+            cargarListaEmpleados();
+            cargarRendimientoEmpleados();
+            cargarHistorialEntradas();
+            cargarHistorialSalidas();
+            cargarHistorialProduccion();
+            cargarHistorialCompleto();
+        }
+
+        // UTILIDADES
+        function cerrarModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function mostrarToast(mensaje, tipo = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${tipo}`;
+            toast.textContent = mensaje;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
